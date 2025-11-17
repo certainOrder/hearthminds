@@ -45,6 +45,105 @@ make test       # pytest with coverage gate
 - Cover happy paths and 1–2 edge cases; keep tests fast.
 - Ensure total coverage ≥85% and that tests pass locally before committing.
 
+## Development Philosophy: TDD & SOLID Principles
+
+This project follows Test-Driven Development (TDD) and SOLID design principles. When implementing new features or refactoring:
+
+### Test-Driven Development (TDD)
+1. **Write tests first** — Before implementing functionality, write failing tests that define expected behavior
+2. **Implement minimally** — Write just enough code to make tests pass
+3. **Refactor** — Clean up implementation while keeping tests green
+4. **Iterate** — Repeat cycle for each new piece of functionality
+
+### SOLID Principles
+- **Single Responsibility** — Each class/function should have one clear purpose
+- **Open/Closed** — Open for extension, closed for modification
+- **Liskov Substitution** — Subtypes must be substitutable for base types
+- **Interface Segregation** — Many specific interfaces better than one general
+- **Dependency Inversion** — Depend on abstractions, not concretions
+
+### Boolean-Based Validation Testing Pattern
+
+A core pattern used throughout this codebase for idempotent operations with clear success/failure indicators:
+
+**Pattern Structure:**
+```python
+def action_x():
+    """Perform action, validate result, return boolean success indicator."""
+    # 1. Perform action
+    do_thing()
+    # 2. Validate result independently
+    success = validate_thing_done()
+    # 3. Log result
+    log_result("action_x", success)
+    return success
+```
+
+**Key Principles:**
+1. **Separation of Concerns**
+   - Action: Performs the operation
+   - Validation: Checks the result independently (hard validation, no retries)
+   - Logging: Documents the outcome
+
+2. **Clear Boolean Results**
+   - Every operation returns `True` or `False`
+   - No ambiguous states or partial successes
+   - Fail fast, fail hard
+
+3. **Independent Validation**
+   - Validation methods should be deterministic
+   - Each validation checks one specific thing
+   - No mixing action and validation logic
+
+**Implementation Example:**
+```python
+def validate_postgres_stopped(self) -> bool:
+    """Check if PostgreSQL service is stopped."""
+    result = self.executor.run_command(
+        "/usr/bin/systemctl is-active postgresql",
+        use_sudo=True
+    )
+    return result.stdout.strip() in ["inactive", "unknown"]
+
+def stop_postgres(self) -> bool:
+    """Stop PostgreSQL service."""
+    logger.info("Stopping PostgreSQL service...")
+    # Perform action
+    result = self.executor.run_command(
+        "/usr/bin/systemctl stop postgresql",
+        use_sudo=True
+    )
+    # Validate result
+    success = self.validate_postgres_stopped()
+    # Log result
+    logger.info(f"PostgreSQL service stop {'succeeded' if success else 'failed'}")
+    return success
+```
+
+**Benefits:**
+- **Clarity:** Each operation has clear success/failure state
+- **Testability:** Easy to verify outcomes without mocks
+- **Debugging:** Failures are immediately apparent
+- **Independence:** Validation is separate from action
+
+**When to Use:**
+- System administration tasks
+- Database operations
+- Infrastructure setup
+- Configuration management
+- Any idempotent operation
+
+**Anti-Patterns to Avoid:**
+- ❌ Mixing action and validation
+- ❌ Retrying in validation methods
+- ❌ Returning non-boolean results
+- ❌ Skipping validation steps
+- ❌ Validating multiple things at once
+
+**Remember:** If you can't clearly validate the result, rethink the action's scope.
+
+*Note: This pattern is stored in the `eng_patterns` database table and will be available via semantic search once the Copilot context generator is implemented (see FEATURE_002_AI-Accessible_Documentation_System.md).*
+
 ## Branching & Commits
 - Use feature branches; keep commits scoped and messages descriptive.
 - Reference the feature or fix in the commit message.

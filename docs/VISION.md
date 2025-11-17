@@ -710,7 +710,7 @@ This is ambitious. It will take years. But the foundation is sound, the principl
 
 ## References & Additional Reading
 
-- **Alignment Whitepaper:** [Link to chapinad's LinkedIn post on virtue-based alignment]
+- **Alignment Whitepaper:** [(https://www.linkedin.com/pulse/future-moral-reasoning-scalable-ethical-framework-aaron-chapin-lkoqe)]
 - **Structured Conversation:** [To be documented as we onboard first external node]
 - **Technical Architecture:** See `ARCHITECTURE.md` for detailed system design
 - **Alignment System:** See `ALIGNMENT.md` for scoring implementation details
